@@ -36,3 +36,17 @@ def route_safety(route_id: int):
 def manifest_delivery_check(manifest_id: int):
     """运单装卸核验：运单→航次→卸货交接。"""
     return pipeline.manifest_delivery_check(manifest_id)
+
+
+@router.get("/route/{route_id}/reroute-candidates")
+def reroute_candidates(route_id: int):
+    """改航候选视图：候选航线、可办时段、已发回执与等候中的船。"""
+    return pipeline.reroute_candidates(route_id)
+
+
+@router.get("/voyage/{voyage_id}/reroute-state")
+def voyage_reroute_state(voyage_id: int):
+    """航次排定结果：关联回执、可确认出发时刻、等候中的船与受阻原因。"""
+    from app.services.voyage import VoyageService
+
+    return VoyageService().reroute_state(voyage_id)

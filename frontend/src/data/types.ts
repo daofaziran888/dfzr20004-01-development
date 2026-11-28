@@ -18,6 +18,11 @@ export type ModuleMeta = {
   actions: string[]
   actionTargets: Record<string, string>
   metrics: string[]
+  refFields?: string[]
+  requiredFields?: string[]
+  /** 三张指标卡分别对应的状态；空字符串表示取总数。 */
+  metricStatuses?: [string, string, string]
+  pipeline?: { label: string; path: string }
 }
 
 export type PageResult = {
@@ -30,6 +35,7 @@ export type PageResult = {
 export type ActionResult = {
   ok: boolean
   message: string
+  entry?: EntryRow | null
 }
 
 export type OverviewResult = {

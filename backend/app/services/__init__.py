@@ -20,6 +20,9 @@ from app.services.ais_track import AisTrackService
 from app.services.incident_log import IncidentLogService
 from app.services.discharge import DischargeService
 from app.services.season_ban import SeasonBanService
+from app.services.reroute_position import ReroutePositionService
+from app.services.reroute_request import RerouteRequestService
+from app.services.reroute_receipt import RerouteReceiptService
 
 SERVICES: dict[str, BaseModuleService] = {
     "vessel": VesselService(),
@@ -40,6 +43,9 @@ SERVICES: dict[str, BaseModuleService] = {
     "incident_log": IncidentLogService(),
     "discharge": DischargeService(),
     "season_ban": SeasonBanService(),
+    "reroute_position": ReroutePositionService(),
+    "reroute_request": RerouteRequestService(),
+    "reroute_receipt": RerouteReceiptService(),
 }
 
 

@@ -68,6 +68,20 @@ npm run dev
 | 航行事件 | `incident_log` | 事件日志 | 事件类型、发生航段、涉事船舶 |
 | 卸货交接 | `discharge` | 卸货单 | 卸货港口、收货单位、实卸重量 |
 | 禁限航管理 | `season_ban` | 禁限航令 | 禁航河段、禁航原因、开始时间 |
+| 改航位置 | `reroute_position` | 改航位置 | 位置编号、原航线、备用航线、可办时段 |
+| 改航申请 | `reroute_request` | 改航申请 | 申请编号、船舶、原排期、等候原因 |
+| 改航回执 | `reroute_receipt` | 改航回执 | 回执编号、船舶、原排期、确认出发时刻 |
+
+## 改航候选与回执
+
+临时停航时，调度员不再只能核定一条航线：
+
+- `GET /api/pipeline/route/{id}/reroute-candidates` 给出候选航线、可办时段、
+  已发出的回执和等候中的船（含走不了备用线的原因）。
+- `GET /api/pipeline/voyage/{id}/reroute-state` 和「排定航次」的返回写清
+  可确认的出发时刻、采用的航线和关联回执；等候中的申请不改写原排期。
+- 一个改航位置同一时刻只签发一张有效回执；撤回申请只释放它实际占用的位置，
+  回执作废后仍保留原排期，可用 `GET /api/reroute_request/{id}/receipt` 追溯。
 
 ## 约定
 

@@ -233,3 +233,102 @@ def manifest_delivery_check(manifest_id: int) -> dict[str, Any]:
         "load_plans": load_plans,
         "discharges": discharges,
     }
+
+# ── 改航候选视图 ─────────────────────────────────────────────────────
+
+def reroute_candidates(original_route_id: int) -> dict[str, Any]:
+    """改航候选视图：候选航线、可办时段、已发回执与等候中的船。
+
+    同一个改航位置只展示一张有效回执；仍能容纳船的候选会标明剩余位置，
+    已经被占满的候选会写清楚哪艘船在等、为什么走不了备用线。
+    """
+    from app.services import reroute
+
+    original_route = _find_one("route", original_route_id)
+    if not original_route:
+        return {"found": False, "route_id": original_route_id, "candidates": [], "waiting_ships": []}
+
+    positions = reroute.positions_for_original_route(original_route_id)
+    receipts = [
+        r for r in store.rows(reroute.RECEIPT_MODULE)
+        if int(r.get("original_route_id") or 0) == original_route_id
+    ]
+    requests = [
+        r for r in store.rows(reroute.REQUEST_MODULE)
+        if int(r.get("original_route_id") or 0) == original_route_id
+    ]
+
+    # 同一备用航线 + 可办时段视为同一候选；位置按编号列出可办能力
+    candidates: dict[tuple[str, str], dict[str, Any]] = {}
+    for position in sorted(positions, key=lambda row: int(row.get("id", 0))):
+        key = (str(position.get("备用航线") or position.get("route_id")), str(position.get("可办时段") or ""))
+        slot = candidates.setdefault(key, {
+            "备用航线": key[0],
+            "可办时段": key[1] or "待定",
+            "可确认出发时刻": reroute.confirm_time(position),
+            "positions": [],
+            "receipts": [],
+            "剩余位置": 0,
+        })
+        holder = reroute.valid_receipt_for_position(position.get("id"))
+        free = position.get("status") == "可预约" and holder is None
+        slot["positions"].append({
+            "id": position.get("id"),
+            "位置编号": reroute.position_code(position),
+            "capacity": position.get("容量说明") or "1艘/位置",
+            "status": position.get("status"),
+            "free": free,
+            "held_by": holder.get("船舶") if holder else "",
+            "receipt_no": holder.get("回执编号") if holder else "",
+        })
+        if free:
+            slot["剩余位置"] += 1
+        if holder is not None:
+            slot["receipts"].append({
+                "回执编号": holder.get("回执编号"),
+                "船舶": holder.get("船舶"),
+                "原排期": holder.get("原排期"),
+                "确认出发时刻": holder.get("确认出发时刻"),
+                "status": holder.get("status"),
+                "position_id": holder.get("position_id"),
+            })
+
+    waiting = []
+    for request in requests:
+        if request.get("status") not in ("草稿", "待确认", "等候中"):
+            continue
+        waiting.append({
+            "id": request.get("id"),
+            "申请编号": request.get("申请编号"),
+            "船舶": request.get("船舶"),
+            "原排期": request.get("原排期"),
+            "position_id": request.get("position_id"),
+            "状态": request.get("status"),
+            "等候原因": reroute.waiting_reason(request),
+        })
+
+    return {
+        "found": True,
+        "route_id": original_route_id,
+        "原航线": reroute.route_label(original_route_id),
+        "通航状态": reroute.navigation_status(original_route_id),
+        "原线可通行": reroute.is_line_open(original_route_id),
+        "candidates": sorted(
+            candidates.values(),
+            key=lambda item: (-int(item["剩余位置"]), str(item["备用航线"])),
+        ),
+        "issued_receipts": [
+            {
+                "回执编号": r.get("回执编号"),
+                "船舶": r.get("船舶"),
+                "备用航线": r.get("备用航线"),
+                "原排期": r.get("原排期"),
+                "确认出发时刻": r.get("确认出发时刻"),
+                "status": r.get("status"),
+                "position_id": r.get("position_id"),
+            }
+            for r in receipts
+        ],
+        "waiting_ships": waiting,
+        "free_position_count": reroute.free_position_count(original_route_id),
+    }

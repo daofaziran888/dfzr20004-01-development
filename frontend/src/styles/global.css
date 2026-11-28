@@ -70,3 +70,19 @@ body { margin: 0; background: #f6f8fb; color: #1f2937; }
 .analysis-chart { display: flex; align-items: flex-end; gap: 8px; height: 160px; padding: 12px 0; }
 .analysis-bar { flex: 1; border-radius: 4px 4px 0 0; background: var(--brand); min-width: 24px; position: relative; transition: height 0.4s; }
 .analysis-bar span { position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%); font-size: 10px; color: var(--muted); white-space: nowrap; }
+/* 改航候选视图 */
+.reroute-panel { margin-top: 16px; padding: 14px; background: #fff; border: 1px solid var(--border); border-radius: 8px; }
+.reroute-panel-head { display: flex; align-items: baseline; gap: 12px; }
+.reroute-panel-head h3 { margin: 0; font-size: 15px; }
+.reroute-picker { margin: 12px 0; }
+.reroute-picker select { padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; min-width: 260px; }
+.reroute-line-state { font-size: 13px; margin: 8px 0; }
+.reroute-split { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; margin-top: 12px; }
+.reroute-split h4 { font-size: 13px; margin: 0 0 6px; color: var(--muted); }
+.position-chip, .receipt-chip { display: inline-block; margin: 2px 6px 2px 0; padding: 1px 8px; border-radius: 10px; font-size: 12px; background: #eef2f7; }
+.tag-ok { color: #067647; font-weight: 600; }
+.tag-bad { color: #b42318; font-weight: 600; }
+.reroute-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px 16px; margin: 10px 0; }
+.reroute-facts dt { font-size: 12px; color: var(--muted); }
+.reroute-facts dd { margin: 2px 0 0; font-size: 13px; }
+@media (max-width: 900px) { .reroute-split { grid-template-columns: 1fr; } }

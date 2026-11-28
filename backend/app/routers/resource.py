@@ -82,9 +82,21 @@ def get_entry(module: str, entry_id: int) -> dict[str, Any]:
     return entry
 
 
+@router.get("/reroute_request/{entry_id}/receipt", response_model=dict)
+def reroute_request_receipt(entry_id: int) -> dict[str, Any]:
+    """改航申请最近一次签发的回执；作废后仍返回，供追溯原排期。"""
+    service = require_service("reroute_request")
+    receipt = service.get_receipt(entry_id)  # type: ignore[attr-defined]
+    if receipt is None:
+        raise HTTPException(status_code=404, detail=f"改航申请 {entry_id} 还没有签发回执")
+    return receipt
+
+
 @router.post("/{module}", response_model=ActionResult)
 def create_entry(module: str, payload: EntryPayload) -> ActionResult:
     service = require_service(module)
+    if service.CREATE_ERROR:
+        return ActionResult(ok=False, message=service.CREATE_ERROR)
     entry, missing = service.create_entry(payload.values)
     if missing:
         return ActionResult(ok=False, message=f"缺少必填字段：{'、'.join(missing)}")

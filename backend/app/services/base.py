@@ -15,6 +15,7 @@ class BaseModuleService:
     ACTION_RULES: dict[str, str] = {}
     NEGATIVE_ACTIONS: list[str] = []
     REF_FIELDS: list[str] = []
+    CREATE_ERROR: str = ""
 
     def list_entries(
         self,
